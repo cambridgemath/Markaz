@@ -464,7 +464,7 @@ function rpSum(r){var a=r.filter(function(x){return x.ap!=null}),b=r.filter(func
  return{ap:a.length?Math.round(a.reduce(function(p,x){return p+x.ap},0)/a.length):null,sc:b.length?Math.round(b.reduce(function(p,x){return p+x.sc},0)/b.length):null,dn:d.length,ds:d.reduce(function(p,x){return p+x.db},0)}}
 window.rpHtml=function(g){var r=rpRows(g),m=rpSum(r),PV=vis(g);
  r.sort(function(a,b){return a.s.n<b.s.n?-1:1});
- return "<input type='month' value='"+V.m+"' onchange=\"S('m',this.value)\"><div class='c' style='margin-top:8px'><b>📊 Guruh hisoboti — "+V.m+"</b><div style='margin-top:6px'>📅 Oʻrtacha davomat: <b>"+(m.ap==null?"—":m.ap+"%")+"</b></div><div>📝 Oʻrtacha test: <b>"+(m.sc==null?"—":m.sc+"%")+"</b></div>"+(PV?"<div>💰 Qarzdorlar: <b class='bad'>"+m.dn+"</b> kishi · <b class='bad'>"+fm(m.ds)+"</b> soʻm</div>":"")+"<div class='r wr' style='margin-top:10px'><button class='b on' onclick='pdfR()'>📄 PDF ulashish</button></div></div>"+
+ return "<input type='month' value='"+V.m+"' onchange=\"S('m',this.value)\"><div class='c' style='margin-top:8px'><b>📊 Guruh hisoboti — "+V.m+"</b><div style='margin-top:6px'>📅 Oʻrtacha davomat: <b>"+(m.ap==null?"—":m.ap+"%")+"</b></div><div>📝 Oʻrtacha test: <b>"+(m.sc==null?"—":m.sc+"%")+"</b></div>"+(PV?"<div>💰 Qarzdorlar: <b class='bad'>"+m.dn+"</b> kishi · <b class='bad'>"+fm(m.ds)+"</b> soʻm</div>":"")+"<div class='r wr' style='margin-top:10px'><button class='b on' onclick='pdfR()'>📄 PDF ulashish</button></div></div>"+jtHtml(g)+
  r.map(function(x){return "<div class='c'><div class='sp'><button class='nm' onclick=\"go('u','','"+x.s.id+"')\">"+esc(x.s.n)+(x.x?" ➕":"")+"</button>"+(PV&&x.db>0?"<span class='bad'>"+fm(x.db)+"</span>":"")+"</div><div class='mu'>📅 "+(x.ap==null?"—":x.ac+"/"+x.at+" ("+x.ap+"%)")+" · 📝 "+(x.sc==null?"—":x.sc+"%")+"</div></div>"}).join("")||"<div class='c mu'>Oʻquvchi yoʻq</div>"};
 /* canvas jadval -> sahifalar */
 function pages(o){var W=1240,H=1754,M=70,rh=54,out=[],cv,cx,y,pn=0,tw=W-2*M,cw=o.cols.map(function(c){return c.w*tw});
@@ -515,6 +515,20 @@ window.pdfT=function(id){var t=D.t.find(function(q){return q.id==id}),g=GR();if(
  ab2.forEach(function(s){i++;rows.push([String(i),s.n,["Kelmadi","#c0392b"],["—","#888"]])});
  out({title:"Test natijalari: "+t.t,lines:["Guruh: "+g.n+(g.t?" · "+g.t:""),(t.k=="o"?"Oylik":"Haftalik")+" test · "+t.d+" · maks. ball: "+t.mx],cols:[{h:"№",w:.08},{h:"Oʻquvchi",w:.5},{h:"Ball",w:.2,a:"r"},{h:"Foiz",w:.22,a:"r"}],rows:rows,
   foot:["Qatnashdi: "+pr.length+" · Kelmadi: "+ab2.length,"Oʻrtacha: "+(av==null?"—":av+"%")+(sc.length?" · Eng yuqori: "+Math.max.apply(null,sc.map(function(s){return t.sc[s.id]}))+"/"+t.mx:"")]},"test_"+fn(g.n)+"_"+t.d+".pdf")};
+/* Oylik jadval: davomat + toʻlov (saytda va qogʻozda) */
+function mdates(g,m){var o=[],n=dim(m),dy=g.dy||[];for(var i=1;i<=n;i++){var s=m+"-"+(i<10?"0":"")+i,w=new Date(+m.slice(0,4),+m.slice(5,7)-1,i,12).getDay();if((dy.indexOf(w)>=0||(w==0&&SUNT&&s>=TSTART))&&s>=gst(g)+"-01"&&!fzd(g,s))o.push(s)}return o}
+function jt(g){var m=V.m,ds=mdates(g,m),PV=vis(g),ss=STX(g.id).filter(function(s){return m>=sst(s)}).sort(function(a,b){return a.n.localeCompare(b.n)});
+ var rows=ss.map(function(s,i){var own=gid(s,m)==g.id,at=ds.map(function(d){var v=(D.a[g.id+"|"+d]||{})[s.id];return v==null?"":v?"+":"−"}),d=own?due(s,m):Math.round(gcost(s,g.id,m)),p=own?(D.p[s.id+"|"+m]||0):0;return{n:s.n+(own?"":" ➕"),at:at,d:d,p:p,id:s.id,own:own}});
+ return{ds:ds,rows:rows,PV:PV}}
+window.jtHtml=function(g){var t=jt(g);if(!t.ds.length)return "<div class='c mu'>Bu oyda dars kunlari yoʻq</div>";
+ var th="<tr><th>№</th><th style='text-align:left'>Ism</th>"+t.ds.map(function(d){return "<th>"+d.slice(8)+"</th>"}).join("")+(t.PV?"<th>Oylik</th><th>Toʻlagan</th>":"")+"</tr>";
+ return "<div class='c'><b>📋 Davomat va toʻlov jadvali — "+V.m+"</b><div class='r wr' style='margin:8px 0'><button class='b on' onclick='pdfJT()'>🖨 Jadvalni PDF qilish</button></div><div style='overflow-x:auto'><table style='border-collapse:collapse;font-size:12px;width:100%'>"+th+t.rows.map(function(r,i){return "<tr style='border-top:1px solid var(--bd,#ccc)'><td>"+(i+1)+"</td><td style='white-space:nowrap;text-align:left'>"+esc(r.n)+"</td>"+r.at.map(function(a){return "<td style='text-align:center'>"+a+"</td>"}).join("")+(t.PV?"<td style='text-align:right;white-space:nowrap'>"+fm(r.d)+"</td><td style='text-align:right;white-space:nowrap'>"+(r.p?fm(r.p):"")+"</td>":"")+"</tr>"}).join("")+"</table></div></div>"};
+window.pdfJT=function(){var g=GR(),t=jt(g),n=t.ds.length;if(!n){alert("Bu oyda dars kunlari yoʻq");return}
+ var dw=Math.min(.045,.5/n),cols=[{h:"№",w:.05},{h:"Ism familiya",w:.27}].concat(t.ds.map(function(d){return{h:d.slice(8),w:dw}}));
+ if(t.PV){cols.push({h:"Oylik",w:.12,a:"r"});cols.push({h:"Toʻlagan",w:.12,a:"r"})}
+ var rows=t.rows.map(function(r,i){var q=[String(i+1),r.n].concat(r.at);if(t.PV){q.push(fm(r.d));q.push(r.p?fm(r.p):"")}return q});
+ var sum=cols.reduce(function(a,c){return a+c.w},0);cols.forEach(function(c){c.w=c.w/sum});
+ out({title:"Davomat va toʻlov: "+g.n,lines:[CN+" · "+V.m+(g.t?" · "+g.t:""),"Oʻquvchilar: "+rows.length+" · dars kunlari: "+n+" · belgilar: + keldi, − kelmadi"],cols:cols,rows:rows,foot:[]},"jadval_"+fn(g.n)+"_"+V.m+".pdf")};
 window.pdfR=function(){var g=GR(),r=rpRows(g),m=rpSum(r),PV=vis(g);r.sort(function(a,b){return a.s.n<b.s.n?-1:1});
  var cols=[{h:"№",w:.07},{h:"Oʻquvchi",w:.38},{h:"Davomat",w:.2,a:"r"},{h:"Test",w:.12,a:"r"}];if(PV)cols.push({h:"Qarz (soʻm)",w:.23,a:"r"});
  var rows=r.map(function(x,i){var q=[String(i+1),x.s.n+(x.x?" ➕":""),x.ap==null?["—","#888"]:x.ac+"/"+x.at+" ("+x.ap+"%)",x.sc==null?["—","#888"]:x.sc+"%"];if(PV)q.push(x.db>0?[fm(x.db),"#c0392b"]:["—","#888"]);return q});
