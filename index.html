@@ -235,7 +235,7 @@ function tsk(g,d){return D.h[g.id+"|"+d+"|t"]}
 function tls(g,d){return D.h[g.id+"|"+d+"|l"]}
 function tLs(d){var g=GR(),k=g.id+"|"+d+"|l";if(D.h[k])delete D.h[k];else{if(thas(g,d)){alert("Bu haftaga test kiritilgan");return}delete D.h[g.id+"|"+d+"|t"];D.h[k]=1}sv(g.id);R()}
 function thas(g,d){var e=new Date(d+"T12:00:00");e.setDate(e.getDate()+6);var f=dstr(e);return D.t.some(function(t){return t.g==g.id&&t.d>=d&&t.d<=f})}
-function tPend(g){var l=suns(g,1);return l.length&&!thas(g,l[0])&&!tsk(g,l[0])?l[0]:""}
+function tPend(g){var l=suns(g,1);return l.length&&!thas(g,l[0])&&!tsk(g,l[0])&&!tls(g,l[0])?l[0]:""}
 function tSk(d){var g=GR(),k=g.id+"|"+d+"|t";if(D.h[k])delete D.h[k];else{if(thas(g,d)){alert("Bu haftaga test kiritilgan");return}delete D.h[g.id+"|"+d+"|l"];D.h[k]=1}sv(g.id);R()}
 function pT(d){V.tn="Haftalik test "+fd(d);V.td=d;R();var e=$("nt");if(e)e.scrollIntoView({behavior:"smooth"})}
 function addG(){var n=$("gn").value.trim();if(!n)return;var id=uid(),dv=$("gd").value;D.g.push({id:id,cd:td(),n:n,pr:+$("gp").value||0,tm:$("gt").value.trim(),st:$("gm").value||cm(),dy:dv?dv.split(",").map(Number):[],t:$("gtl").value.trim().toLowerCase().replace(/@.*$/,"")});sv(id);R()}
